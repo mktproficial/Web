@@ -1,6 +1,7 @@
 package com.imobiliaria_api.repository;
 
 import com.imobiliaria_api.entity.Locacao;
+import com.imobiliaria_api.entity.LocacaoStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -36,4 +37,20 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
                                @Param("dataInicio") LocalDate dataInicio,
                                @Param("dataFim") LocalDate dataFim,
                                @Param("ignorarId") Integer ignorarId);
+
+    @Query("""
+            select (count(l) > 0) from Locacao l
+            where l.imovel.id = :imovelId
+              and l.cliente.id = :clienteId
+              and l.status = :status
+              and l.dataInicio <= :dataFim
+              and l.dataFim >= :dataInicio
+              and (:ignorarId is null or l.id <> :ignorarId)
+            """)
+    boolean existeSolicitacaoPendenteSobreposta(@Param("imovelId") Integer imovelId,
+                                                @Param("clienteId") Integer clienteId,
+                                                @Param("status") LocacaoStatus status,
+                                                @Param("dataInicio") LocalDate dataInicio,
+                                                @Param("dataFim") LocalDate dataFim,
+                                                @Param("ignorarId") Integer ignorarId);
 }

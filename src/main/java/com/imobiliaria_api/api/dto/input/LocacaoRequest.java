@@ -14,37 +14,34 @@ import java.time.LocalDate;
 
 public record LocacaoRequest(
 
-        @NotNull(message = "O imóvel é obrigatório")
-        @Positive(message = "O id do imóvel deve ser positivo")
+        @NotNull(message = "O im??vel ? obrigat??rio")
+        @Positive(message = "O id do im??vel deve ser positivo")
         Integer imovelId,
 
-        @NotNull(message = "O inquilino é obrigatório")
+        @NotNull(message = "O inquilino ? obrigat??rio")
         @Positive(message = "O id do inquilino deve ser positivo")
         Integer inquilinoId,
 
-        @NotNull(message = "A data de início é obrigatória")
+        @NotNull(message = "A data de in??cio ? obrigat??ria")
         LocalDate dataInicio,
 
-        @NotNull(message = "A data de fim é obrigatória")
+        @NotNull(message = "A data de fim ? obrigat??ria")
         LocalDate dataFim,
 
-        @NotNull(message = "O dia de vencimento é obrigatório")
-        @Min(value = 1, message = "O dia de vencimento deve estar entre 1 e 31")
-        @Max(value = 31, message = "O dia de vencimento deve estar entre 1 e 31")
+        @Min(value = 1, message = "O dia de vencimento deve estar entre 1 e 28")
+        @Max(value = 28, message = "O dia de vencimento deve estar entre 1 e 28")
         Integer diaVencimento,
 
-        @NotNull(message = "O percentual de multa é obrigatório")
         @DecimalMin(value = "0.0", message = "O percentual de multa deve ser maior ou igual a 0")
-        @DecimalMax(value = "100.0", message = "O percentual de multa deve ser no máximo 100")
-        @Digits(integer = 3, fraction = 2, message = "O percentual de multa deve ter no máximo 3 dígitos inteiros e 2 decimais")
+        @DecimalMax(value = "100.0", message = "O percentual de multa deve ser no moximo 100")
+        @Digits(integer = 3, fraction = 2, message = "O percentual de multa deve ter no moximo 3 d??gitos inteiros e 2 decimais")
         BigDecimal percMulta,
 
-        @NotNull(message = "O valor do aluguel é obrigatório")
         @DecimalMin(value = "0.01", message = "O valor do aluguel deve ser maior que 0")
-        @Digits(integer = 8, fraction = 2, message = "O valor do aluguel deve ter no máximo 8 dígitos inteiros e 2 decimais")
+        @Digits(integer = 8, fraction = 2, message = "O valor do aluguel deve ter no moximo 8 d??gitos inteiros e 2 decimais")
         BigDecimal valorAluguel,
 
-        @Size(max = 1000, message = "A observação deve ter no máximo 1000 caracteres")
+        @Size(max = 1000, message = "A observa??uo deve ter no moximo 1000 caracteres")
         String obs
 ) {
 }

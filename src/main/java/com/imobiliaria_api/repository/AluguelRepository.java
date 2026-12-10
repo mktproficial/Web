@@ -19,4 +19,6 @@ public interface AluguelRepository extends JpaRepository<Aluguel, Integer> {
     Page<Aluguel> buscar(@Param("locacaoId") Integer locacaoId,
                          @Param("clienteId") Integer clienteId,
                          Pageable pageable);
+
+    boolean existsByLocacaoId(Integer locacaoId);
 }
