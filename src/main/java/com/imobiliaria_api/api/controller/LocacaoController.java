@@ -4,11 +4,7 @@ import com.imobiliaria_api.api.dto.input.LocacaoRequest;
 import com.imobiliaria_api.api.dto.output.LocacaoResponse;
 import com.imobiliaria_api.api.dto.output.PaginaResponse;
 import com.imobiliaria_api.api.mapper.LocacaoMapper;
-import com.imobiliaria_api.entity.Cliente;
-import com.imobiliaria_api.entity.Imovel;
 import com.imobiliaria_api.entity.Locacao;
-import com.imobiliaria_api.service.ClienteService;
-import com.imobiliaria_api.service.ImovelService;
 import com.imobiliaria_api.service.LocacaoService;
 import com.imobiliaria_api.security.AutorizacaoService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,19 +36,13 @@ import java.net.URI;
 public class LocacaoController {
 
     private final LocacaoService service;
-    private final ImovelService imovelService;
-    private final ClienteService clienteService;
     private final LocacaoMapper mapper;
     private final AutorizacaoService autorizacaoService;
 
     public LocacaoController(LocacaoService service,
-                             ImovelService imovelService,
-                             ClienteService clienteService,
                              LocacaoMapper mapper,
                              AutorizacaoService autorizacaoService) {
         this.service = service;
-        this.imovelService = imovelService;
-        this.clienteService = clienteService;
         this.mapper = mapper;
         this.autorizacaoService = autorizacaoService;
     }
@@ -85,18 +75,31 @@ public class LocacaoController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
     public LocacaoResponse atualiza(@Valid @RequestBody LocacaoRequest request, @PathVariable Integer id) {
-        Locacao locacao = service.buscarOuFalhar(id);
-        Imovel imovel = imovelService.buscarOuFalhar(request.imovelId());
-        Cliente inquilino = clienteService.buscarOuFalhar(request.inquilinoId());
-
-        mapper.atualizarEntidade(locacao, request, imovel, inquilino);
-        return mapper.paraResponse(service.salvar(locacao));
+        return mapper.paraResponse(service.atualizar(id, request));
     }
 
     @PatchMapping("/{id}/ativacao")
     @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
     public LocacaoResponse alterarAtivacao(@PathVariable Integer id, @RequestParam Boolean ativo) {
         return mapper.paraResponse(service.alterarAtivacao(id, ativo));
+    }
+
+    @PatchMapping("/{id}/aprovar")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public LocacaoResponse aprovar(@PathVariable Integer id) {
+        return mapper.paraResponse(service.aprovar(id));
+    }
+
+    @PatchMapping("/{id}/encerrar")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public LocacaoResponse encerrar(@PathVariable Integer id) {
+        return mapper.paraResponse(service.encerrar(id));
+    }
+
+    @PatchMapping("/{id}/cancelar")
+    @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
+    public LocacaoResponse cancelar(@PathVariable Integer id) {
+        return mapper.paraResponse(service.cancelar(id));
     }
 
     @DeleteMapping("/{id}")

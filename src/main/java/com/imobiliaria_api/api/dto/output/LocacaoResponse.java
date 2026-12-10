@@ -8,6 +8,7 @@ public record LocacaoResponse(
         ImovelResumoResponse imovel,
         ClienteResumoResponse inquilino,
         Boolean ativo,
+        String status,
         LocalDate dataInicio,
         LocalDate dataFim,
         Integer diaVencimento,

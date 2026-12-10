@@ -95,6 +95,11 @@ public class Locacao {
         this.status = status;
     }
 
+    public LocacaoStatus statusEfetivo() {
+        if (status != null) return status;
+        return Boolean.TRUE.equals(ativo) ? LocacaoStatus.ATIVA : LocacaoStatus.INATIVA_LEGADA;
+    }
+
     public LocalDate getDataFim() {
         return dataFim;
     }

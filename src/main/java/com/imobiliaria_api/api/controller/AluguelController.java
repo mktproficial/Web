@@ -5,10 +5,8 @@ import com.imobiliaria_api.api.dto.output.AluguelResponse;
 import com.imobiliaria_api.api.dto.output.PaginaResponse;
 import com.imobiliaria_api.api.mapper.AluguelMapper;
 import com.imobiliaria_api.entity.Aluguel;
-import com.imobiliaria_api.entity.Locacao;
-import com.imobiliaria_api.service.AluguelService;
-import com.imobiliaria_api.service.LocacaoService;
 import com.imobiliaria_api.security.AutorizacaoService;
+import com.imobiliaria_api.service.AluguelService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -37,16 +35,13 @@ import java.net.URI;
 public class AluguelController {
 
     private final AluguelService service;
-    private final LocacaoService locacaoService;
     private final AluguelMapper mapper;
     private final AutorizacaoService autorizacaoService;
 
     public AluguelController(AluguelService service,
-                             LocacaoService locacaoService,
                              AluguelMapper mapper,
                              AutorizacaoService autorizacaoService) {
         this.service = service;
-        this.locacaoService = locacaoService;
         this.mapper = mapper;
         this.autorizacaoService = autorizacaoService;
     }
@@ -70,8 +65,7 @@ public class AluguelController {
     @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
     public ResponseEntity<AluguelResponse> cadastro(@Valid @RequestBody AluguelRequest request,
                                                     UriComponentsBuilder builder) {
-        Locacao locacao = locacaoService.buscarOuFalhar(request.locacaoId());
-        Aluguel salvo = service.salvar(mapper.paraEntidade(request, locacao));
+        Aluguel salvo = service.criar(request);
         URI uri = builder.path("/alugueis/{id}").buildAndExpand(salvo.getId()).toUri();
         return ResponseEntity.created(uri).body(mapper.paraResponse(salvo));
     }
@@ -79,10 +73,7 @@ public class AluguelController {
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ATENDENTE')")
     public AluguelResponse atualiza(@Valid @RequestBody AluguelRequest request, @PathVariable Integer id) {
-        Aluguel aluguel = service.buscarOuFalhar(id);
-        Locacao locacao = locacaoService.buscarOuFalhar(request.locacaoId());
-        mapper.atualizarEntidade(aluguel, request, locacao);
-        return mapper.paraResponse(service.salvar(aluguel));
+        return mapper.paraResponse(service.atualizar(id, request));
     }
 
     @DeleteMapping("/{id}")

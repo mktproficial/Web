@@ -29,12 +29,17 @@ public class LocacaoMapper {
         locacao.setObs(request.obs());
     }
 
+    public void atualizarObservacao(Locacao locacao, String obs) {
+        locacao.setObs(obs);
+    }
+
     public LocacaoResponse paraResponse(Locacao locacao) {
         return new LocacaoResponse(
                 locacao.getId(),
                 imovelMapper.paraResumo(locacao.getImovel()),
                 clienteMapper.paraResumo(locacao.getCliente()),
                 locacao.getAtivo(),
+                locacao.statusEfetivo().name(),
                 locacao.getDataInicio(),
                 locacao.getDataFim(),
                 locacao.getDataVencimento(),
