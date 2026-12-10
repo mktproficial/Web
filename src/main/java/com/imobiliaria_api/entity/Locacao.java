@@ -27,6 +27,10 @@ public class Locacao {
     @Column(nullable = false)
     private Boolean ativo;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20)
+    private LocacaoStatus status;
+
     @Column(name = "data_fim")
     private LocalDate dataFim;
 
@@ -81,6 +85,14 @@ public class Locacao {
 
     public void setAtivo(Boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public LocacaoStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(LocacaoStatus status) {
+        this.status = status;
     }
 
     public LocalDate getDataFim() {
@@ -158,6 +170,7 @@ public class Locacao {
                 ", imovel=" + imovel +
                 ", cliente=" + cliente +
                 ", ativo=" + ativo +
+                ", status=" + status +
                 ", dataFim=" + dataFim +
                 ", dataInicio=" + dataInicio +
                 ", dataVencimento=" + dataVencimento +

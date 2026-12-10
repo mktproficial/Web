@@ -1,0 +1,8 @@
+ALTER TABLE locacao
+    ADD COLUMN status VARCHAR(20) NULL;
+
+UPDATE locacao
+SET status = CASE
+    WHEN ativo = TRUE THEN 'ATIVA'
+    ELSE 'INATIVA_LEGADA'
+END;
