@@ -18,7 +18,7 @@ public class ImovelMapper {
     public void atualizarEntidade(Imovel imovel, ImovelRequest request) {
         imovel.setTipoImovel(request.tipoImovel());
         imovel.setEndereco(request.endereco());
-        imovel.setCep(request.cep());
+        imovel.setCep(normalizarDigitos(request.cep()));
         imovel.setDormitorios(request.dormitorios());
         imovel.setBanheiros(request.banheiros());
         imovel.setSuites(request.suites());
@@ -32,7 +32,7 @@ public class ImovelMapper {
                 imovel.getId(),
                 imovel.getTipoImovel(),
                 imovel.getEndereco(),
-                imovel.getCep(),
+                formatarCep(imovel.getCep()),
                 imovel.getDormitorios(),
                 imovel.getBanheiros(),
                 imovel.getSuites(),
@@ -48,5 +48,16 @@ public class ImovelMapper {
                 imovel.getTipoImovel(),
                 imovel.getEndereco()
         );
+    }
+
+    private String normalizarDigitos(String valor) {
+        return valor == null ? null : valor.replaceAll("\\D", "");
+    }
+
+    private String formatarCep(String cep) {
+        if (cep == null || cep.length() != 8) {
+            return cep;
+        }
+        return cep.substring(0, 5) + "-" + cep.substring(5);
     }
 }

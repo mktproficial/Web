@@ -17,8 +17,8 @@ public class ClienteMapper {
 
     public void atualizarEntidade(Cliente cliente, ClienteRequest request) {
         cliente.setNome(request.nomeCliente());
-        cliente.setCpf(request.cpf());
-        cliente.setTelefone(request.telefone());
+        cliente.setCpf(normalizarDigitos(request.cpf()));
+        cliente.setTelefone(normalizarDigitos(request.telefone()));
         cliente.setEmail(request.email());
         cliente.setDtNascimento(request.dtNascimento());
     }
@@ -28,7 +28,7 @@ public class ClienteMapper {
                 cliente.getId(),
                 cliente.getNome(),
                 cliente.getCpf(),
-                cliente.getTelefone(),
+                formatarTelefone(cliente.getTelefone()),
                 cliente.getEmail(),
                 cliente.getDtNascimento()
         );
@@ -36,5 +36,22 @@ public class ClienteMapper {
 
     public ClienteResumoResponse paraResumo(Cliente cliente) {
         return new ClienteResumoResponse(cliente.getId(), cliente.getNome());
+    }
+
+    private String normalizarDigitos(String valor) {
+        return valor == null ? null : valor.replaceAll("\\D", "");
+    }
+
+    private String formatarTelefone(String telefone) {
+        if (telefone == null) {
+            return null;
+        }
+        if (telefone.length() == 11) {
+            return "(%s) %s-%s".formatted(telefone.substring(0, 2), telefone.substring(2, 7), telefone.substring(7));
+        }
+        if (telefone.length() == 10) {
+            return "(%s) %s-%s".formatted(telefone.substring(0, 2), telefone.substring(2, 6), telefone.substring(6));
+        }
+        return telefone;
     }
 }

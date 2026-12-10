@@ -1,8 +1,10 @@
 package com.imobiliaria_api.service;
 
+import com.imobiliaria_api.api.dto.input.ClienteRequest;
 import com.imobiliaria_api.api.dto.input.RegistroRequest;
 import com.imobiliaria_api.api.dto.input.UsuarioRequest;
 import com.imobiliaria_api.api.dto.input.UsuarioUpdateRequest;
+import com.imobiliaria_api.api.mapper.ClienteMapper;
 import com.imobiliaria_api.exception.EntidadeNaoEncontradaException;
 import com.imobiliaria_api.entity.Cliente;
 import com.imobiliaria_api.entity.Perfil;
@@ -34,17 +36,23 @@ public class UsuarioService {
     private final UsuarioRepository repository;
     private final PerfilRepository perfilRepository;
     private final ClienteRepository clienteRepository;
+    private final ClienteService clienteService;
+    private final ClienteMapper clienteMapper;
     private final PasswordEncoder passwordEncoder;
     private final AutorizacaoService autorizacaoService;
 
     public UsuarioService(UsuarioRepository repository,
                           PerfilRepository perfilRepository,
                           ClienteRepository clienteRepository,
+                          ClienteService clienteService,
+                          ClienteMapper clienteMapper,
                           PasswordEncoder passwordEncoder,
                           AutorizacaoService autorizacaoService) {
         this.repository = repository;
         this.perfilRepository = perfilRepository;
         this.clienteRepository = clienteRepository;
+        this.clienteService = clienteService;
+        this.clienteMapper = clienteMapper;
         this.passwordEncoder = passwordEncoder;
         this.autorizacaoService = autorizacaoService;
     }
@@ -118,14 +126,50 @@ public class UsuarioService {
         Perfil perfilCliente = perfilRepository.findByNome(PerfilNome.CLIENTE)
                 .orElseThrow(() -> new NegocioException("Perfil CLIENTE não configurado"));
 
+        Cliente cliente = clienteService.salvar(clienteMapper.paraEntidade(request.cliente()));
+
         Usuario usuario = new Usuario();
         usuario.setLogin(request.login());
         usuario.setSenha(passwordEncoder.encode(request.senha()));
         usuario.setAtivo(true);
-        usuario.setCliente(null);
+        usuario.setCliente(cliente);
         usuario.setPerfis(new HashSet<>(Set.of(perfilCliente)));
 
         return repository.save(usuario);
+    }
+
+    @Transactional
+    public Cliente vincularClienteAoUsuarioAtual(ClienteRequest request) {
+        Usuario usuario = buscarOuFalhar(autorizacaoService.idUsuarioAtual());
+
+        if (!usuario.possuiPerfil(PerfilNome.CLIENTE)) {
+            throw new AccessDeniedException("Somente usuários com perfil CLIENTE podem vincular um cadastro de cliente");
+        }
+
+        if (usuario.getCliente() != null) {
+            throw new NegocioException("Este usuário já possui um cliente vinculado");
+        }
+
+        Cliente cliente = clienteService.salvar(clienteMapper.paraEntidade(request));
+        usuario.setCliente(cliente);
+        repository.save(usuario);
+
+        return cliente;
+    }
+
+    @Transactional(readOnly = true)
+    public Cliente buscarClienteDoUsuarioAtual() {
+        Usuario usuario = buscarOuFalhar(autorizacaoService.idUsuarioAtual());
+
+        if (!usuario.possuiPerfil(PerfilNome.CLIENTE)) {
+            throw new AccessDeniedException("Somente usuários com perfil CLIENTE possuem cadastro de cliente vinculado");
+        }
+
+        if (usuario.getCliente() == null) {
+            throw new EntidadeNaoEncontradaException("Usuário não possui cliente vinculado");
+        }
+
+        return usuario.getCliente();
     }
 
     private void validarTamanhoSenha(String senha) {

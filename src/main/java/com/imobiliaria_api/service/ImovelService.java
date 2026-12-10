@@ -25,7 +25,8 @@ public class ImovelService {
         Imovel probe = new Imovel();
         probe.setTipoImovel(filtro.getTipoImovel());
         probe.setEndereco(filtro.getEndereco());
-        probe.setCep(filtro.getCep());
+        String cepNormalizado = filtro.getCep() == null ? null : filtro.getCep().replaceAll("\\D", "");
+        probe.setCep(cepNormalizado == null || cepNormalizado.isEmpty() ? null : cepNormalizado);
         probe.setDormitorios(filtro.getDormitorios());
         probe.setBanheiros(filtro.getBanheiros());
         probe.setSuites(filtro.getSuites());

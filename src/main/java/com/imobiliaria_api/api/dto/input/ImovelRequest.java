@@ -21,7 +21,7 @@ public record ImovelRequest(
         String endereco,
 
         @NotBlank(message = "O CEP é obrigatório")
-        @Pattern(regexp = "\\d{5}-\\d{3}", message = "O CEP deve estar no formato 99999-999")
+        @Pattern(regexp = "\\d{5}-?\\d{3}", message = "O CEP deve estar no formato 99999-999 ou conter 8 dígitos")
         String cep,
 
         @NotNull(message = "A quantidade de dormitórios é obrigatória")

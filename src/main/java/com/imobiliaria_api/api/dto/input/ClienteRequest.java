@@ -20,7 +20,7 @@ public record ClienteRequest(
         String cpf,
 
         @NotBlank(message = "O telefone é obrigatório")
-        @Pattern(regexp = "\\(\\d{2}\\) \\d{4,5}-\\d{4}", message = "O telefone deve estar no formato (99) 99999-9999")
+        @Pattern(regexp = "(?:\\(\\d{2}\\) \\d{4,5}-\\d{4}|\\d{10,11})", message = "O telefone deve estar no formato (99) 99999-9999 ou conter 10 a 11 dígitos")
         String telefone,
 
         @NotBlank(message = "O email é obrigatório")

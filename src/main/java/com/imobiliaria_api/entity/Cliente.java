@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -28,8 +29,9 @@ public class Cliente {
     private String cpf;
 
     @NotBlank
-    @Size(min = 8, max = 12)
-    @Column(name = "telefone", length = 12)
+    @Size(min = 10, max = 11)
+    @Pattern(regexp = "\\d{10,11}")
+    @Column(name = "telefone", nullable = false, length = 12)
     private String telefone;
 
     @NotBlank

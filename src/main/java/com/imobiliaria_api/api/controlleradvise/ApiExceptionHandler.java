@@ -2,6 +2,8 @@ package com.imobiliaria_api.api.controlleradvise;
 
 import com.imobiliaria_api.exception.EntidadeNaoEncontradaException;
 import com.imobiliaria_api.exception.NegocioException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -14,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -51,6 +54,35 @@ public class ApiExceptionHandler {
             erros.adiciona(new Erro(field.getField(), mensagem));
         }
 
+        return erros;
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(code = HttpStatus.BAD_REQUEST)
+    public ErrosDeValidacao handle(ConstraintViolationException exception) {
+        return construirErrosDeConstraint(exception);
+    }
+
+    @ExceptionHandler(TransactionSystemException.class)
+    public ResponseEntity<ErrosDeValidacao> handle(TransactionSystemException exception) {
+        Throwable causa = exception.getRootCause();
+        if (causa instanceof ConstraintViolationException constraintViolation) {
+            return ResponseEntity.badRequest().body(construirErrosDeConstraint(constraintViolation));
+        }
+        LOGGER.error("Erro na transação", exception);
+        ErrosDeValidacao erros = new ErrosDeValidacao(LocalDateTime.now(),
+                "Ocorreu um erro inesperado. Entre em contato com a administração.");
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(erros);
+    }
+
+    private ErrosDeValidacao construirErrosDeConstraint(ConstraintViolationException exception) {
+        ErrosDeValidacao erros = new ErrosDeValidacao(LocalDateTime.now(),
+                "Um ou mais campos estão inválidos. Faça o preenchimento correto e tente novamente");
+
+        for (ConstraintViolation<?> violation : exception.getConstraintViolations()) {
+            String campo = violation.getPropertyPath() == null ? "" : violation.getPropertyPath().toString();
+            erros.adiciona(new Erro(campo, violation.getMessage()));
+        }
         return erros;
     }
 

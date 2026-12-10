@@ -51,8 +51,10 @@ public class Imovel {
     @Column(name = "metragem")
     private Integer metragem;
 
-    @Min(value = 1)
-    @Column(name = "valor_aluguel_sug", precision = 10, scale = 2)
+    @NotNull
+    @DecimalMin(value = "0.01")
+    @Digits(integer = 8, fraction = 2)
+    @Column(name = "valor_aluguel_sug", precision = 10, scale = 2, nullable = false)
     private BigDecimal valorAluguelSug;
 
     @Column(name = "obs", columnDefinition = "TEXT")
