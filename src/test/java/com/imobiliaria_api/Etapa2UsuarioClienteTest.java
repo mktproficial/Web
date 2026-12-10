@@ -220,7 +220,7 @@ class Etapa2UsuarioClienteTest {
         mockMvc.perform(post("/locacoes")
                         .with(httpBasic("cliente.um", "senha123"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(locacaoPayload(imovel1.getId(), clienteUmId, "2026-01-01", "2026-12-31")))
+                        .content(locacaoPayload(imovel1.getId(), clienteUmId, LocalDate.now().toString(), LocalDate.now().plusMonths(6).toString(), 10, "10.00", "2500.00")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.inquilino.id").value(clienteUmId))
                 .andExpect(jsonPath("$.ativo").value(false));
@@ -228,7 +228,7 @@ class Etapa2UsuarioClienteTest {
         mockMvc.perform(post("/locacoes")
                         .with(httpBasic("admin", "admin123"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(locacaoPayload(imovel2.getId(), clienteDoisId, "2026-02-01", "2026-11-30")))
+                        .content(locacaoPayload(imovel2.getId(), clienteDoisId, "2026-02-01", "2026-11-30", 10, "2.50", "1000.00")))
                 .andExpect(status().isCreated());
 
         entityManager.flush();
@@ -304,7 +304,7 @@ class Etapa2UsuarioClienteTest {
         mockMvc.perform(post("/locacoes")
                         .with(httpBasic("cliente.um", "senha123"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(locacaoPayload(imovel2.getId(), clienteDoisId, "2027-01-01", "2027-12-31")))
+                        .content(locacaoPayload(imovel2.getId(), clienteDoisId, LocalDate.now().plusDays(1).toString(), LocalDate.now().plusMonths(6).toString(), 10, "10.00", "3200.00")))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/clientes")
@@ -611,19 +611,20 @@ class Etapa2UsuarioClienteTest {
                 """.formatted(login, senha, clientePayload(nome, cpf, telefone, email));
     }
 
-    private String locacaoPayload(Integer imovelId, Integer inquilinoId, String inicio, String fim) {
+    private String locacaoPayload(Integer imovelId, Integer inquilinoId, String inicio, String fim,
+                                  Integer diaVencimento, String percMulta, String valorAluguel) {
         return """
                 {
                   "imovelId": %d,
                   "inquilinoId": %d,
                   "dataInicio": "%s",
                   "dataFim": "%s",
-                  "diaVencimento": 10,
-                  "percMulta": 2.50,
-                  "valorAluguel": 1000.00,
+                  "diaVencimento": %d,
+                  "percMulta": %s,
+                  "valorAluguel": %s,
                   "obs": "Teste"
                 }
-                """.formatted(imovelId, inquilinoId, inicio, fim);
+                """.formatted(imovelId, inquilinoId, inicio, fim, diaVencimento, percMulta, valorAluguel);
     }
 
     private String aluguelPayload(Integer locacaoId, String dtVencimento, String valorPago) {

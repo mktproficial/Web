@@ -18,13 +18,6 @@ public class LocacaoMapper {
         this.clienteMapper = clienteMapper;
     }
 
-    public Locacao paraEntidade(LocacaoRequest request, Imovel imovel, Cliente cliente) {
-        Locacao locacao = new Locacao();
-        locacao.setAtivo(true);
-        atualizarEntidade(locacao, request, imovel, cliente);
-        return locacao;
-    }
-
     public void atualizarEntidade(Locacao locacao, LocacaoRequest request, Imovel imovel, Cliente cliente) {
         locacao.setImovel(imovel);
         locacao.setCliente(cliente);

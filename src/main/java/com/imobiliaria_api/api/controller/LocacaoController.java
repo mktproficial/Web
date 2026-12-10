@@ -77,17 +77,7 @@ public class LocacaoController {
     @PreAuthorize("@autorizacao.podeCadastrarLocacao(#request.inquilinoId())")
     public ResponseEntity<LocacaoResponse> cadastro(@Valid @RequestBody LocacaoRequest request,
                                                     UriComponentsBuilder builder) {
-        Imovel imovel = imovelService.buscarOuFalhar(request.imovelId());
-        Cliente inquilino = clienteService.buscarOuFalhar(request.inquilinoId());
-
-        Locacao locacao = mapper.paraEntidade(request, imovel, inquilino);
-
-        if (autorizacaoService.isCliente()) {
-            locacao.setAtivo(false);
-            locacao.setValorAluguel(imovel.getValorAluguelSug());
-        }
-
-        Locacao salva = service.salvar(locacao);
+        Locacao salva = service.criar(request);
         URI uri = builder.path("/locacoes/{id}").buildAndExpand(salva.getId()).toUri();
         return ResponseEntity.created(uri).body(mapper.paraResponse(salva));
     }
